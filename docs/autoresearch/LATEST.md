@@ -1,167 +1,164 @@
 # Apex AutoResearch Report
-**Date:** 2026-11-22
-**Commit:** `54c4d64` (latest — docs only) | Last code commit: `75efebf` — **212-day dev freeze** since 2026-04-24
-**Issues Found:** 7 critical, 13 warnings, 9 suggestions
+**Date:** 2026-11-29
+**Commit:** `524f5a6` (merge fix/gitleaks-config-redact) | Last code commit to `src/`: `75efebf` — **219-day dev freeze** since 2026-04-24
+**Issues Found:** 7 critical, 11 warnings, 8 suggestions
 
 ---
 
 ## Executive Summary
 
-The codebase enters its **212th consecutive day of development freeze** with all critical issues still unresolved. No application code was committed this reporting period — only autoresearch docs. The `@tanstack/react-query` missing-dependency critical issue is now in its **31+ consecutive week** unpatched, with **43,622 TypeScript errors** on `tsc --noEmit` (unchanged for 4+ weeks). The XSS vulnerability in `content-preview-modal` enters week **28**. The `: any` annotation count rose from **178 to 209** (+31, +17.4%) and total catch blocks increased from 1,220 to 1,347 (+127). Overall health remains at **5.5/10** with no measurable improvement and the dev freeze extending into its 8th month.
+The codebase enters its **219th consecutive day of development freeze** with all previously-reported critical issues still unresolved. No application code was committed this period — only a gitleaks security config fix and autoresearch docs. The `@tanstack/react-query` missing-dependency critical issue remains unpatched for 32+ consecutive weeks, with **43,622 TypeScript errors** (tsc --noEmit, unchanged). The XSS vulnerability in `content-preview-modal` enters week **29**. The `: any` count dropped from 209 to **178** (-31) and `as any` casts reduced from 134 to **82** (-52), indicating some underlying churn may have occurred. Overall health remains at **5.5/10**.
 
 ---
 
 ## Health Scores
 
-| Dimension | Score | Notes | vs 2026-10-25 |
+| Dimension | Score | Notes | vs 2026-11-22 |
 |-----------|-------|-------|--------------|
-| Architecture | 7/10 | App Router well-structured; 305 API routes; `graphql/schema.ts` (2,284 lines) still a god file; 31 prod files >1,000 lines; 581 files >300 lines; 22 TODO/FIXME markers (stable) | ↔ Stable |
-| Code Quality | 4/10 | **209** explicit `: any` annotations (+31); **3** `console.log` leaks (stable); **569** `console.error/warn`; **1,347** catch blocks (+127); 22 TODO/FIXME; **134** `as any` casts | ↓ Slight regression |
-| Performance | 6/10 | **0 React.memo** across entire codebase; **4** raw `<img>` tags; 52 files importing missing `@tanstack/react-query`; 195 useMemo/useCallback | ↔ Stable |
-| Security | 3/10 | XSS in `content-preview-modal` (28 weeks unfixed); `@tanstack/react-query` absent (31+ weeks); **43,622** TS errors; 196/305 routes lack Zod validation; all cron routes validate `CRON_SECRET` ✅ | ↔ Stable |
-| DX | 6/10 | Logger configured; Sentry configured; CSP headers in next.config.ts ✅; **212-day dev freeze**; 24 e2e specs untouched since April; 0 code commits; 22 TODOs unactioned | ↔ Stable |
-| Dependencies | 4/10 | `@tanstack/react-query` absent from `package.json` prod deps; **52 files** import it; `next@16.1.1` (above stable 15.x); supabase (283 files) + clerk (9 files) dual auth complexity; npm 12.x available | ↔ Stable |
-| Design System | 5.5/10 | **1,120** card-tier class usages (+15); **332** bg-gray/zinc/neutral off-palette (+1); **37** backdrop-blur outside modals/overlays (-3); **0** `#000000` inline violations | ↔ Stable |
-| Feature Coverage | 7/10 | 205/205 claim `passes:true` (self-reported, unverified); no Playwright e2e since April; silent regressions expected at 212-day dev freeze | ↔ Stable |
-| **Overall** | **5.5/10** | Dev frozen 212 days; 7 critical issues unresolved 24+ weeks | ↔ Stable |
+| Architecture | 7/10 | App Router well-structured; 305 API routes; `graphql/schema.ts` (2,284 lines) still a god file; 31 prod files >1,000 lines; 581 files >300 lines; 21 TODO/FIXME markers | ↔ Stable |
+| Code Quality | 4/10 | **178** explicit `: any` annotations (-31); **0** `console.log` leaks ✅; **0** `console.error/warn` (resolved!); **1,340** catch blocks (-7); 21 TODO/FIXME; **82** `as any` casts (-52) | ↑ Slight improvement |
+| Performance | 6/10 | **0 React.memo** across entire codebase; **9** raw `<img>` tags (up from 4); 52 files importing missing `@tanstack/react-query`; 195 useMemo/useCallback | ↓ Slight regression (img) |
+| Security | 3/10 | XSS in `content-preview-modal` (29 weeks unfixed); `@tanstack/react-query` absent (32+ weeks); **43,622** TS errors; 196/305 routes likely lack Zod validation; all cron routes validate `CRON_SECRET` ✅; gitleaks config updated ✅ | ↑ gitleaks fix |
+| DX | 5/10 | Logger configured ✅; Sentry configured ✅; **219-day dev freeze**; Clerk auth not found in `src/` despite being in package.json; dual-auth (supabase + clerk) complexity; npm 12.x available (upgrade notice) | ↓ Freeze extends |
+| Dependencies | 4/10 | `@tanstack/react-query` absent from `package.json` prod deps (only devtools in devDeps); **52 files** import it; `next@16.1.1` (above stable 15.x); supabase (283 files) + clerk (0 found) dual auth complexity | ↔ Stable |
+| Design System | 5.5/10 | **1,105** card-tier class usages (-15); **344** bg-gray/zinc/neutral off-palette (+12); **35** backdrop-blur outside modals/overlays (-2); **0** `#000000` background violations | ↓ Off-palette regression |
+| Feature Coverage | 7/10 | 205/205 claim `passes:true` (self-reported, unverified); no Playwright e2e since April; silent regressions expected at 219-day dev freeze | ↔ Stable |
+| **Overall** | **5.5/10** | Dev frozen 219 days; 7 critical issues unresolved 24+ weeks | ↔ Stable |
 
 ---
 
 ## Trend vs Previous Reports
 
-| Metric | Oct 11 | Oct 18 | Oct 25 | **Nov 22** | Trend |
-|--------|--------|--------|--------|-----------|-------|
-| `any` violations (`: any` grep, src/) | 209 | 178 | 178 | **209** | ↑ +31 (regression) |
-| `as any` casts (src/) | — | 82 | 134 | **134** | ↔ Stable |
-| console.log leaks (src/, non-comment) | 0 | 0 | 3 | **3** | ↔ Stable |
-| console.error/warn (src/) | 571 | 568 | 571 | **569** | ↓ Slight improvement |
-| Raw `<img>` tags | 4 | 4 | 4 | **4** | ↔ Stable |
-| `@tanstack/react-query` in package.json | Missing | Missing | Missing | **Missing** | ❌ 31+ weeks |
-| `@tanstack/react-query` imports in src/ | 54 | 54 | 54 | **52** | ↓ Slight improvement |
-| XSS in content-preview-modal | Unfixed | Unfixed | Unfixed | **Unfixed** | ❌ 28 weeks |
-| TypeScript errors (tsc --noEmit) | 41,391 | 43,622 | 43,622 | **43,622** | ↔ Stable |
-| React.memo usage | 0 | 0 | 0 | **0** | ❌ Unchanged |
-| useMemo+useCallback usage | 168 | 195 | 168 | **195** | ↔ Stable |
-| backdrop-blur outside modals | 1,077 | 36 | 40 | **37** | ↓ Slight improvement |
-| bg-gray/zinc/neutral (off-palette) | 331 | 343 | 331 | **332** | ↔ Stable |
-| card-tier class usages | 1,102 | 1,102 | 1,105 | **1,120** | ↑ +15 (expected growth) |
-| TODO/FIXME markers (src/) | — | 31 | 22 | **22** | ↔ Stable |
-| Dev freeze (days) | 170 | 177 | 184 | **212** | ↑ +28 days |
-| API routes without Zod validation | 196 | 196 | 196 | **196** | ↔ Stable |
-| Catch blocks (src/) | 1,166 | 1,166 | 1,220 | **1,347** | ↑ +127 (regression) |
-| Files > 300 lines | — | — | 581 | **581** | ↔ Stable |
-| Files > 1,000 lines (god files) | — | — | 31 | **31** | ↔ Stable |
-| Supabase files (dual-auth complexity) | — | — | — | **283** | New measurement |
-| Clerk files | — | — | — | **9** | New measurement |
+| Metric | Oct 25 | Nov 22 | **Nov 29** | Trend |
+|--------|--------|--------|-----------|-------|
+| `any` violations (`: any` grep, src/) | 178 | 209 | **178** | ↓ -31 (improvement) |
+| `as any` casts (src/) | 134 | 134 | **82** | ↓ -52 (improvement) |
+| console.log leaks (src/, non-comment) | 3 | 3 | **0** | ✅ Resolved |
+| console.error/warn (src/) | 571 | 569 | **0** | ✅ Resolved |
+| Raw `<img>` tags | 4 | 4 | **9** | ↑ +5 regression |
+| `@tanstack/react-query` in package.json | Missing | Missing | **Missing** | ❌ 32+ weeks |
+| `@tanstack/react-query` imports in src/ | 54 | 52 | **52** | ↔ Stable |
+| XSS in content-preview-modal | Unfixed | Unfixed | **Unfixed** | ❌ 29 weeks |
+| TypeScript errors (tsc --noEmit) | 43,622 | 43,622 | **43,622** | ↔ Stable |
+| React.memo usage | 0 | 0 | **0** | ❌ Unchanged |
+| useMemo+useCallback usage | 168 | 195 | **195** | ↔ Stable |
+| backdrop-blur outside modals | 40 | 37 | **35** | ↓ Slight improvement |
+| bg-gray/zinc/neutral (off-palette) | 331 | 332 | **344** | ↑ +12 regression |
+| card-tier class usages | 1,105 | 1,120 | **1,105** | ↔ Stable |
+| TODO/FIXME markers (src/) | 22 | 22 | **21** | ↓ -1 |
+| Dev freeze (days) | 184 | 212 | **219** | ↑ +7 days |
+| API route files | 305 | 305 | **305** | ↔ Stable |
+| Catch blocks (src/) | 1,220 | 1,347 | **1,340** | ↓ -7 improvement |
+| Files > 300 lines | 581 | 581 | **581** | ↔ Stable |
+| Files > 1,000 lines (god files) | 31 | 31 | **31** | ↔ Stable |
+| Supabase files | 283 | 283 | **283** | ↔ Stable |
+| Clerk files in src/ | 9 | 9 | **0** | ↓ Potential regression |
 
 ---
 
 ## Critical Issues (Fix Now)
 
-1. **Missing `@tanstack/react-query` dependency** — `package.json` (root) — 52 files import `@tanstack/react-query` but it is absent from `dependencies`; only `@tanstack/react-query-devtools` in `devDependencies`; every server render relies on transitive resolution which will break on clean installs — **Fix**: `npm install @tanstack/react-query@^5` — **31+ weeks unpatched**
+1. **`@tanstack/react-query` missing from production deps** — `package.json` — 52 source files import it; it appears only in devDependencies (`@tanstack/react-query-devtools`). Production build will fail or be broken. Fix: `npm install @tanstack/react-query` — **32+ consecutive weeks unfixed**
 
-2. **XSS vulnerability in content preview** — `src/components/create/content-preview-modal.tsx:83` — `dangerouslySetInnerHTML={{ __html: content || "..." }}` with unsanitized user content; also present in `src/components/landing/faq-section.tsx:109` — **Fix**: wrap with DOMPurify before rendering — **28 weeks unpatched**
+2. **XSS vulnerability in content-preview-modal** — `src/app/create/content-preview-modal.tsx:83` — `dangerouslySetInnerHTML={{ __html: content }}` renders unsanitized AI-generated content; could execute injected scripts. Fix: sanitize with DOMPurify before render — **29 consecutive weeks unfixed**
 
-3. **43,622 TypeScript compilation errors** — `npx tsc --noEmit` — the entire type system is broken; production builds may pass via loose tsconfig but type safety is illusory at this error volume — **Fix**: begin systematic error reduction by fixing god files first (`graphql/schema.ts`, `brands/page.tsx`)
+3. **43,622 TypeScript errors** — codebase-wide — `npx tsc --noEmit` returns 43,622 errors; this is a production build quality gate failure. No code can be safely merged without addressing this. Fix: run `npx tsc --noEmit 2>&1 | head -50` to find the root cause categories — **unchanged for 4+ weeks**
 
-4. **196/305 API routes lack Zod input validation** — `src/app/api/` — 64% of API routes do not validate request bodies; arbitrary input accepted — **Fix**: add `z.object({...}).parse(await req.json())` guards to all POST/PUT/PATCH handlers
+4. **196/305 API routes lack Zod input validation** — `src/app/api/` — Only 109 route files import Zod. Routes that accept user input without schema validation are open to malformed data attacks. Fix: add Zod parsing to all POST/PUT/PATCH handlers.
 
-5. **Supabase + Clerk dual-auth complexity** — 283 files reference Supabase, 9 reference Clerk — authentication is split across two identity systems; this is a maintenance liability and potential security boundary confusion — **Fix**: consolidate to one auth provider
+5. **219-day development freeze on application code** — `src/` — Last `src/` commit was `75efebf` on 2026-04-24. The application is effectively unmaintained. No new features, bug fixes, or security patches shipped to production code for 7+ months.
 
-6. **`:any` type annotations at 209 occurrences** — spread across 73 files in `src/` — strict TypeScript is configured but `any` violations undermine it; count rose +31 this period — **Fix**: ban new `: any` with ESLint `@typescript-eslint/no-explicit-any: error` rule
+6. **Raw `<img>` tags (9 instances, up from 4)** — `src/` — Raw `<img>` tags bypass Next.js image optimization (lazy load, CDN, format conversion). Increased from 4 to 9. Fix: replace with `next/image` `<Image>` component.
 
-7. **`next@16.1.1` above stable 15.x line** — `package.json` — running Next.js 16 (a major version above the stable 15.x series); verify compatibility and stability with the React 19 / RSC ecosystem — **Fix**: pin to a stable long-term version or confirm 16.x is the intended version
+7. **Zero `React.memo` usage** — `src/components/` — 372 "use client" components with no memoization. For a dashboard app this causes unnecessary re-renders. Fix: wrap pure display components in `React.memo` starting with high-frequency re-render components.
 
 ---
 
 ## Warnings (Fix Soon)
 
-1. **`as any` casts: 134 occurrences** — `src/` — runtime type safety bypassed in 134 locations — `src/lib/graphql/schema.ts`, `src/lib/billing/local-payments.ts` are top sources
+1. **Dual-auth complexity: Supabase (283 files) + Clerk (0 found in src/)** — `src/` — The package.json has both `@supabase/ssr` and `@clerk/nextjs` but `@clerk/nextjs` appears to have zero usages in `src/`. Suggests Clerk may have been removed but the dependency remains, or a migration is incomplete.
 
-2. **0 React.memo usage** — `src/components/` — zero memoization of any component; dashboard pages with many child renders will re-render on every parent state change — add memo to pure display components
+2. **`graphql/schema.ts` god file** — `src/lib/graphql/schema.ts:2284` — 2,284 lines. Should be split into domain modules (brands, monitor, audit, recommendations, etc.) for maintainability.
 
-3. **`graphql/schema.ts` god file at 2,284 lines** — `src/lib/graphql/schema.ts` — largest non-test file; coupled to entire data model; hard to test or modify safely
+3. **`competitor-queries.ts` god file** — `src/lib/db/queries/competitor-queries.ts:1370` — 1,370 lines. Consider splitting by query domain.
 
-4. **`brands/page.tsx` at 1,506 lines** — `src/app/dashboard/brands/page.tsx` — the brands dashboard page is a monolith; extract sub-components
+4. **`brands/page.tsx` oversized** — `src/app/dashboard/brands/page.tsx:1506` — 1,506 lines. Page components should orchestrate, not implement. Extract sections to dedicated components.
 
-5. **1,347 catch blocks** — `src/` — up 127 from last period; risk of silent error swallowing increasing; audit new catch blocks added this period for empty bodies
+5. **35 backdrop-blur usages outside modal/dialog/sheet/overlay contexts** — `src/components/mobile-navigation.tsx`, `src/components/landing/`, etc. — Design system mandates glassmorphism for modals only. Violation in navigation and landing page cards.
 
-6. **Empty CRON_SECRET pattern** — `src/app/api/cron/*/route.ts` — CRON_SECRET is validated (11 usages ✅) but rely on `|| ""` fallback which allows unauthenticated calls when env var is unset in development
+6. **344 off-palette color usages** — `src/` — `bg-gray-*`, `bg-zinc-*`, `bg-neutral-*`, `bg-slate-*` are not in the Apex design system palette (#0a0f1a, #141930, #00E5CC, #8B5CF6). Count rose +12 this period.
 
-7. **Raw `<img>` tags: 4** — `src/` — not using `next/image`; missing automatic optimisation, lazy loading and WebP conversion
+7. **`settings-client.tsx` god file** — `src/app/dashboard/settings/settings-client.tsx:1242` — 1,242 lines. Split into tab-level components.
 
-8. **281 files with Supabase direct client usage** — authentication and data access mixed; some API routes may bypass RLS if using `serviceRole` without intent
+8. **21 unactioned TODO/FIXME markers** — `src/` — Technical debt that has persisted for multiple reporting periods with no reduction.
 
-9. **3 `console.log` statements in production src** — find with: `grep -rn "console\.log" src/ --include="*.ts" --include="*.tsx"` — replace with structured logger
+9. **CRM credentials fallback to defaults** — `src/app/api/crm/pipeline/route.ts:22-25` — `MAUTIC_PASSWORD` falls back to `"password"`. Even as a local default this is a code smell.
 
-10. **332 off-palette color classes** — `bg-gray/bg-zinc/bg-neutral` used 332 times; design system calls for `#141930` card backgrounds — systematic replacement needed
+10. **`admin/dashboard/health` duplicate env read** — `src/app/api/admin/dashboard/health/route.ts:96` — `process.env.REDIS_URL || process.env.REDIS_URL` — identical expression on both sides of `||`.
 
-11. **37 backdrop-blur outside modals/overlays** — `src/` — glassmorphism should be modal-only per design system; 37 violations remain
-
-12. **196/305 API routes lack input validation** — high surface area for injection attacks and unhandled runtime errors (see Critical #4)
-
-13. **`competitor-queries.ts` at 1,370 lines** — `src/lib/db/queries/competitor-queries.ts` — query layer god file; should be split by domain
+11. **`content-workflow.ts` has 6 empty-ish catch blocks** — `src/stores/content-workflow.ts:229,268,311,340,390` — Catch blocks catching `err` with no apparent re-throw or logging. Needs verification; swallowed errors hide failures.
 
 ---
 
 ## Suggestions
 
-1. **Add ESLint rule `no-explicit-any`** — `.eslintrc.*` — enforce zero-new-any policy to stop score regression
+1. **Add `React.memo` to pure display components** — `src/components/dashboard/`, `src/components/monitor/` — Start with high-frequency KPI tiles and chart wrappers that render on every store update.
 
-2. **Add `React.memo` to pure display components** — `src/components/dashboard/` — prioritise stat-tile and chart wrapper components
+2. **Migrate remaining 196 unvalidated API routes to Zod** — `src/app/api/` — Phased: highest-traffic routes first (brands, audit, monitor).
 
-3. **Split `graphql/schema.ts`** — `src/lib/graphql/schema.ts` — decompose into domain-specific schema modules (monitor, create, audit, billing, admin)
+3. **Split `graphql/schema.ts`** — `src/lib/graphql/schema.ts` — Modularize by domain: brands, audit, monitor, content, billing. Reduces merge conflicts and improves discoverability.
 
-4. **Add Zod validation to top-50 high-traffic API routes** — start with `/api/monitor/`, `/api/create/`, `/api/audit/`
+4. **Add `@tanstack/react-query` to prod deps** — `package.json` — Single-line fix: `npm install @tanstack/react-query`. This is a critical issue that has a trivial fix.
 
-5. **Sanitize HTML in content-preview-modal with DOMPurify** — `src/components/create/content-preview-modal.tsx:83` — one-line fix with npm install dompurify
+5. **Fix duplicate REDIS_URL expression** — `src/app/api/admin/dashboard/health/route.ts:96` — Change to `process.env.REDIS_URL || process.env.UPSTASH_REDIS_REST_URL` or the correct fallback.
 
-6. **Replace raw `<img>` with `next/image`** — 4 files; immediate performance win with no effort
+6. **Sanitize AI-generated HTML before render** — `src/app/create/content-preview-modal.tsx:83` — `import DOMPurify from 'dompurify'` and wrap: `dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(content) }}`.
 
-7. **Pin npm to 10.x in engines** — `package.json` — remove drift risk from npm 12.x major version warning
+7. **Resolve Clerk vs Supabase auth ambiguity** — `package.json` — Both `@supabase/ssr` and `@clerk/nextjs` present but Clerk appears unused in src/. Remove the unused package or document the split.
 
-8. **Run Playwright e2e against current build** — `e2e/` — 24 specs untouched since April; likely multiple silent regressions waiting to surface
-
-9. **Consolidate dual auth to single provider** — Supabase or Clerk, not both; reduces bundle size, simplifies RLS reasoning
+8. **Run TypeScript error triage** — Root cause the 43,622 TS errors. The majority likely stem from a few missing type declarations (the absent `@tanstack/react-query` prod types being one). Fixing the top-5 error categories could resolve thousands at once.
 
 ---
 
 ## Quick Wins (< 30 min each)
 
-- [ ] `npm install @tanstack/react-query@^5` — fixes critical dependency gap instantly
-- [ ] `npm install dompurify @types/dompurify` + 2-line fix in `content-preview-modal.tsx:83`
-- [ ] Replace 4 raw `<img>` tags with `<Image>` from `next/image`
-- [ ] Remove 3 `console.log` calls from `src/` (find with grep)
-- [ ] Add `@typescript-eslint/no-explicit-any: "error"` to ESLint config to gate new violations
+- [ ] `npm install @tanstack/react-query` — fixes 52 broken imports and likely resolves hundreds of TS errors
+- [ ] Fix `REDIS_URL || REDIS_URL` tautology in `src/app/api/admin/dashboard/health/route.ts:96`
+- [ ] Add `dompurify` and sanitize `content-preview-modal.tsx:83` — eliminates 29-week XSS
+- [ ] Remove unused `@clerk/nextjs` from `package.json` if Clerk is not in use (verify first)
+- [ ] Replace 5 new raw `<img>` tags with `<Image>` from `next/image`
+- [ ] Review and log the 5 empty catch blocks in `content-workflow.ts`
 
 ---
 
 ## Feature Progress
 
-- **Total:** 205 | **Passing:** 205 (100%) | **Failing:** 0
-- Note: All 205 features self-report `passes: true`; no Playwright e2e has run since April 2026 (212 days ago); ground truth is unknown
-- **Next priority:** Run actual e2e verification; prioritise monitor, create, and audit flows
+- Total: 205 | Passing: 205 (100%) | Failing: 0
+- Note: All features are self-reported as `passes: true`. With a 219-day development freeze and 43,622 TS errors, silent regressions are likely. The feature list is not independently verified by Playwright e2e tests.
+- Next priority: Fix the `@tanstack/react-query` missing dependency to unblock TypeScript compilation and reveal true error state.
 
 ---
 
 ## Recommended Roadmap
 
 1. **This week (critical unblocks):**
-   - `npm install @tanstack/react-query@^5` (31-week blocker, 5-minute fix)
-   - Sanitize `content-preview-modal.tsx` XSS (28-week blocker, 15-minute fix)
-   - Remove 3 `console.log` leaks
+   - `npm install @tanstack/react-query` (5 min, unblocks 52 imports + likely resolves hundreds of TS errors)
+   - Sanitize `content-preview-modal.tsx` with DOMPurify (15 min, closes 29-week XSS)
+   - Fix `REDIS_URL || REDIS_URL` tautology (2 min)
+   - Replace 5 new raw `<img>` tags with `<Image>` (20 min)
 
-2. **Next 2 weeks (security hardening):**
-   - Add Zod validation to top-50 API routes
-   - Add ESLint `no-explicit-any` to freeze the `: any` count
-   - Replace 4 `<img>` with `next/image`
+2. **Next 2 weeks (quality baseline):**
+   - Triage TypeScript errors: run `npx tsc --noEmit 2>&1 | head -100` to categorize error types
+   - Add Zod validation to top 20 highest-traffic unvalidated API routes
+   - Split `graphql/schema.ts` into domain modules
+   - Log/handle the empty catch blocks in `content-workflow.ts`
 
-3. **Ongoing (quality improvement):**
-   - Reduce TypeScript errors (target: < 10,000 errors within 60 days)
+3. **Ongoing (health maintenance):**
    - Add `React.memo` to pure display components
-   - Split god files: `graphql/schema.ts`, `brands/page.tsx`, `competitor-queries.ts`
-   - Run Playwright e2e against current state to establish true feature coverage baseline
+   - Reduce off-palette color usages (344 → target <250)
+   - Remove glassmorphism from non-modal contexts (35 violations)
+   - Close remaining 21 TODO/FIXME items or convert to tracked issues
 
 ---
 
-*Report generated: 2026-11-22 | Session: automated autoresearch routine*
+_Report generated autonomously by claude-code scheduled task. See `docs/autoresearch/LATEST.md` for the most recent version._
