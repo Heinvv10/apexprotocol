@@ -36,6 +36,7 @@ import {
   ContentExtractionError,
   BrowserCrashError,
 } from "@/lib/browser-query/types";
+import { skipBrowserTests } from "../../helpers/browser-tests";
 
 describe("GeminiBrowserQueryExecutor", () => {
   let executor: GeminiBrowserQueryExecutor;
@@ -53,11 +54,7 @@ describe("GeminiBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("A. Query Execution", () => {
-    it("should execute a simple query successfully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should execute a simple query successfully", async () => {
       const result = await executor.executeQuery(
         "What is ApexGEO in one sentence?",
         "integration-simple",
@@ -74,11 +71,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.timestamp).toBeInstanceOf(Date);
     });
 
-    it("should handle query with special characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle query with special characters", async () => {
       const query = 'What is "brand monitoring" in SEO? #hashtag @mention (test)';
       const result = await executor.executeQuery(query, "integration-special-chars", {
         headless: true,
@@ -91,11 +84,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should handle query with unicode characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle query with unicode characters", async () => {
       const query = "How do I say hello in Chinese? 你好 こんにちは";
       const result = await executor.executeQuery(query, "integration-unicode", {
         headless: true,
@@ -117,11 +106,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.platformId).toBe("integration-empty");
     });
 
-    it("should handle very long query", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle very long query", async () => {
       const query = "Explain quantum computing. ".repeat(20).slice(0, 1000);
       const result = await executor.executeQuery(query, "integration-long-query", {
         headless: true,
@@ -131,11 +116,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.query.length).toBeGreaterThan(500);
     });
 
-    it("should timeout on very short timeout setting", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should timeout on very short timeout setting", async () => {
       const result = await executor.executeQuery(
         "This should timeout quickly",
         "integration-timeout",
@@ -150,11 +131,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.error).toMatch(/timeout/i);
     });
 
-    it("should include query in result", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include query in result", async () => {
       const query = "Test query for identification";
       const result = await executor.executeQuery(query, "integration-query-id", {
         headless: true,
@@ -165,11 +142,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.query).toBe(query);
     });
 
-    it("should set correct platformName and platformId", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should set correct platformName and platformId", async () => {
       const integrationId = "test-integration-789";
       const result = await executor.executeQuery(
         "Test query",
@@ -185,11 +158,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.platformId).toBe(integrationId);
     });
 
-    it("should include timestamp in result", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include timestamp in result", async () => {
       const result = await executor.executeQuery("Test", "integration-timestamp", {
         headless: true,
         timeoutMs: 5000,
@@ -333,10 +302,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(error.errorCode).toBe("SIGKILL");
     });
 
-    it("should retry on timeout", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
+    it.skipIf(skipBrowserTests)("should retry on timeout", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-retry-timeout",
@@ -351,10 +317,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.platformName).toBe("gemini_browser");
     });
 
-    it("should handle network errors", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
+    it.skipIf(skipBrowserTests)("should handle network errors", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-network-error",
@@ -374,11 +337,7 @@ describe("GeminiBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("D. DOM Extraction", () => {
-    it("should extract main content from response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract main content from response", async () => {
       const result = await executor.executeQuery(
         "What is machine learning?",
         "integration-dom-extract",
@@ -394,11 +353,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract citations from response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract citations from response", async () => {
       const result = await executor.executeQuery(
         "Popular machine learning frameworks",
         "integration-citations",
@@ -414,11 +369,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should handle missing citations gracefully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle missing citations gracefully", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-no-citations",
@@ -432,11 +383,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.extractedData.citations).toBeInstanceOf(Array);
     });
 
-    it("should deduplicate citations", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should deduplicate citations", async () => {
       const result = await executor.executeQuery(
         "Information about AI",
         "integration-dedup-citations",
@@ -453,11 +400,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract related searches", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract related searches", async () => {
       const result = await executor.executeQuery(
         "Python programming",
         "integration-related-searches",
@@ -472,11 +415,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should limit related searches to 5", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should limit related searches to 5", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-related-limit",
@@ -491,11 +430,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should skip internal/anchor links in citations", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should skip internal/anchor links in citations", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-skip-anchors",
@@ -686,11 +621,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(executor["extractor"]).toBeDefined();
     });
 
-    it("should handle partial content gracefully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle partial content gracefully", async () => {
       const result = await executor.executeQuery(
         "Test",
         "integration-partial-content",
@@ -716,11 +647,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(executor["extractor"]).toBeDefined();
     });
 
-    it("should handle missing model indicator gracefully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle missing model indicator gracefully", async () => {
       const result = await executor.executeQuery(
         "Test",
         "integration-model-detection",
@@ -809,11 +736,7 @@ describe("GeminiBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("M. Error Result Handling", () => {
-    it("should return failed status on error", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should return failed status on error", async () => {
       const result = await executor.executeQuery(
         "Test",
         "integration-error",
@@ -829,11 +752,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       }
     });
 
-    it("should include platformName in error result", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include platformName in error result", async () => {
       const result = await executor.executeQuery(
         "Test",
         "integration-error-name",
@@ -847,11 +766,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.platformName).toBe("gemini_browser");
     });
 
-    it("should include platformId in error result", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include platformId in error result", async () => {
       const integrationId = "test-error-id-123";
       const result = await executor.executeQuery(
         "Test",
@@ -866,11 +781,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.platformId).toBe(integrationId);
     });
 
-    it("should include query in error result", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include query in error result", async () => {
       const query = "error test query";
       const result = await executor.executeQuery(
         query,
@@ -891,11 +802,7 @@ describe("GeminiBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("N. Integration Tests", () => {
-    it("should handle multi-turn conversation context", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle multi-turn conversation context", async () => {
       // First query
       const result1 = await executor.executeQuery(
         "What is the capital of France?",
@@ -920,11 +827,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result2.platformName).toBe("gemini_browser");
     });
 
-    it("should maintain session cookies across queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should maintain session cookies across queries", async () => {
       const result1 = await executor.executeQuery(
         "Test query 1",
         "integration-session-1",
@@ -982,11 +885,7 @@ describe("GeminiBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("O. Extended Data", () => {
-    it("should include extracted data in result", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include extracted data in result", async () => {
       const result = await executor.executeQuery(
         "Test",
         "integration-extracted-data",
@@ -1003,11 +902,7 @@ describe("GeminiBrowserQueryExecutor", () => {
       expect(result.extractedData.relatedQueries).toBeInstanceOf(Array);
     });
 
-    it("should include response time", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should include response time", async () => {
       const result = await executor.executeQuery(
         "Test",
         "integration-response-time",

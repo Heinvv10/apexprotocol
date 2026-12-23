@@ -17,6 +17,7 @@ import {
   TimeoutError,
   ContentExtractionError,
 } from "@/lib/browser-query/types";
+import { skipBrowserTests } from "../../helpers/browser-tests";
 
 describe("PerplexityBrowserQueryExecutor", () => {
   let executor: PerplexityBrowserQueryExecutor;
@@ -30,13 +31,9 @@ describe("PerplexityBrowserQueryExecutor", () => {
   });
 
   describe("Query Execution", () => {
-    it("should execute a simple query successfully", async () => {
+    it.skipIf(skipBrowserTests)("should execute a simple query successfully", async () => {
       // Note: This test requires internet access and Perplexity to be available
       // In CI, this might be skipped or mocked
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const result = await executor.executeQuery(
         "What is ApexGEO?",
         "integration-123",
@@ -52,11 +49,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       expect(result.platformId).toBe("integration-123");
     });
 
-    it("should handle query with special characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle query with special characters", async () => {
       const query = 'What is "brand monitoring" in SEO?';
       const result = await executor.executeQuery(query, "integration-456", {
         headless: true,
@@ -65,11 +58,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       expect(result.query).toBe(query);
     });
 
-    it("should timeout on slow response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should timeout on slow response", async () => {
       const result = await executor.executeQuery(
         "This query should timeout",
         "integration-789",
@@ -86,11 +75,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
   });
 
   describe("Error Handling", () => {
-    it("should detect CAPTCHA challenges", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should detect CAPTCHA challenges", async () => {
       // This test would require triggering actual CAPTCHA from Perplexity
       // For now, we verify the error type is defined correctly
       expect(CaptchaDetectedError.prototype.constructor.name).toBe(
@@ -165,11 +150,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       await customExecutor.cleanup();
     });
 
-    it("should not retry non-retryable errors", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should not retry non-retryable errors", async () => {
       const customExecutor = new PerplexityBrowserQueryExecutor({
         maxRetries: 3,
         retryOn: {
@@ -196,11 +177,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
   });
 
   describe("DOM Extraction", () => {
-    it("should extract main content from response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract main content from response", async () => {
       const result = await executor.executeQuery(
         "Explain API rate limiting",
         "integration-extract",
@@ -215,11 +192,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract citations", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract citations", async () => {
       const result = await executor.executeQuery(
         "Best practices for web development",
         "integration-citations",
@@ -234,11 +207,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract related queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract related queries", async () => {
       const result = await executor.executeQuery(
         "What is machine learning?",
         "integration-related",
@@ -284,11 +253,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
   });
 
   describe("Performance & Metrics", () => {
-    it("should collect response timing metrics", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should collect response timing metrics", async () => {
       const result = await executor.executeQuery(
         "Quick answer test",
         "integration-metrics",
@@ -321,11 +286,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       expect(["failed", "error", "success"]).toContain(result.status);
     });
 
-    it("should handle very long queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle very long queries", async () => {
       const longQuery = "What is " + "A".repeat(5000);
 
       const result = await executor.executeQuery(
@@ -342,11 +303,7 @@ describe("PerplexityBrowserQueryExecutor", () => {
       expect(["success", "failed", "error"]).toContain(result.status);
     });
 
-    it("should handle special characters in query", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle special characters in query", async () => {
       const specialQuery = "What about @#$%^&*() characters?";
 
       const result = await executor.executeQuery(

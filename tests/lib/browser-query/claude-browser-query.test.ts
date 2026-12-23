@@ -18,6 +18,7 @@ import {
   TimeoutError,
   ContentExtractionError,
 } from "@/lib/browser-query/types";
+import { skipBrowserTests } from "../../helpers/browser-tests";
 
 describe("ClaudeBrowserQueryExecutor", () => {
   let executor: ClaudeBrowserQueryExecutor;
@@ -31,13 +32,9 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("Query Execution", () => {
-    it("should execute a simple query successfully", async () => {
+    it.skipIf(skipBrowserTests)("should execute a simple query successfully", async () => {
       // Note: This test requires internet access and Claude to be available
       // In CI, this might be skipped or mocked
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const result = await executor.executeQuery(
         "What is ApexGEO and how does it monitor brands?",
         "integration-claude-001",
@@ -53,11 +50,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result.query).toBe("What is ApexGEO and how does it monitor brands?");
     });
 
-    it("should handle query with special characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle query with special characters", async () => {
       const query = 'What is "brand monitoring" and why is it important?';
       const result = await executor.executeQuery(query, "integration-claude-002", {
         headless: true,
@@ -66,11 +59,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result.query).toBe(query);
     });
 
-    it("should timeout on slow response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should timeout on slow response", async () => {
       const result = await executor.executeQuery(
         "This query should timeout",
         "integration-claude-003",
@@ -85,11 +74,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result.error).toContain("timeout");
     });
 
-    it("should extract response content successfully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract response content successfully", async () => {
       const result = await executor.executeQuery(
         "Explain what a brand is in 2 sentences",
         "integration-claude-004",
@@ -133,12 +118,8 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(executor.getConversationHistory()).toHaveLength(0);
     });
 
-    it("should preserve conversation context across multiple queries", async () => {
+    it.skipIf(skipBrowserTests)("should preserve conversation context across multiple queries", async () => {
       executor.clearConversationHistory();
-
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
 
       // First query
       const result1 = await executor.executeQuery(
@@ -173,11 +154,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("OAuth & Authentication", () => {
-    it("should detect OAuth login requirement", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should detect OAuth login requirement", async () => {
       // This would require a fresh browser session without cookies
       // In practice, this is detected when navigating to claude.ai without valid OAuth session
       expect(AuthenticationError.prototype.constructor.name).toBe("AuthenticationError");
@@ -193,11 +170,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(authError.name).toBe("AuthenticationError");
     });
 
-    it("should preserve OAuth session across multiple queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should preserve OAuth session across multiple queries", async () => {
       // Execute multiple queries with same executor instance
       // If OAuth session persists, both should succeed
       const result1 = await executor.executeQuery(
@@ -248,11 +221,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(error.name).toBe("ContentExtractionError");
     });
 
-    it("should screenshot on error", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should screenshot on error", async () => {
       const result = await executor.executeQuery(
         "Invalid query (?@#$%)",
         "integration-claude-screenshot",
@@ -272,10 +241,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("Retry Logic", () => {
-    it("should retry on timeout with exponential backoff", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
+    it.skipIf(skipBrowserTests)("should retry on timeout with exponential backoff", async () => {
       const customExecutor = new ClaudeBrowserQueryExecutor({
         maxRetries: 2,
         initialDelayMs: 100,
@@ -326,11 +292,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("DOM Extraction", () => {
-    it("should extract main content from Claude response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract main content from Claude response", async () => {
       const result = await executor.executeQuery(
         "Explain API rate limiting in 1 paragraph",
         "integration-claude-extract",
@@ -346,11 +308,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract citations from response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract citations from response", async () => {
       const result = await executor.executeQuery(
         "What are some best practices for web development? Include sources.",
         "integration-claude-citations",
@@ -366,11 +324,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       }
     });
 
-    it("should handle responses without citations gracefully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle responses without citations gracefully", async () => {
       const result = await executor.executeQuery(
         "Write a creative story about a robot",
         "integration-claude-no-citations",
@@ -386,11 +340,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       }
     });
 
-    it("should not include related queries (Claude-specific)", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should not include related queries (Claude-specific)", async () => {
       const result = await executor.executeQuery(
         "What is the weather today?",
         "integration-claude-related",
@@ -406,11 +356,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       }
     });
 
-    it("should handle markdown formatting in responses", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle markdown formatting in responses", async () => {
       const result = await executor.executeQuery(
         "Create a markdown list of 3 things",
         "integration-claude-markdown",
@@ -428,11 +374,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("Streaming Response Handling", () => {
-    it("should wait for streaming to complete before extracting", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should wait for streaming to complete before extracting", async () => {
       const startTime = Date.now();
 
       const result = await executor.executeQuery(
@@ -454,11 +396,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       }
     });
 
-    it("should detect when streaming completes (no loading indicator)", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should detect when streaming completes (no loading indicator)", async () => {
       const result = await executor.executeQuery(
         "Hello",
         "integration-claude-loading",
@@ -527,11 +465,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("Performance & Metrics", () => {
-    it("should collect response timing metrics", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should collect response timing metrics", async () => {
       const result = await executor.executeQuery(
         "Quick answer test",
         "integration-claude-metrics",
@@ -564,11 +498,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result.error).toBeDefined();
     });
 
-    it("should handle very long queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle very long queries", async () => {
       const longQuery = "What is " + "AI ".repeat(1000);
 
       const result = await executor.executeQuery(
@@ -583,11 +513,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result).toHaveProperty("status");
     });
 
-    it("should handle special characters in query", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle special characters in query", async () => {
       const specialQuery = "What about @#$%^&*() characters?";
 
       const result = await executor.executeQuery(
@@ -602,11 +528,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result).toHaveProperty("status");
     });
 
-    it("should handle queries with unicode characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle queries with unicode characters", async () => {
       const unicodeQuery = "What is 机器学习? 🤖";
 
       const result = await executor.executeQuery(
@@ -621,11 +543,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
       expect(result.query).toBe(unicodeQuery);
     });
 
-    it("should handle rapid successive queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle rapid successive queries", async () => {
       const query1Promise = executor.executeQuery(
         "First query",
         "integration-claude-rapid-1",
@@ -649,10 +567,7 @@ describe("ClaudeBrowserQueryExecutor", () => {
   });
 
   describe("Session Management", () => {
-    it("should reuse browser session across queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
+    it.skipIf(skipBrowserTests)("should reuse browser session across queries", async () => {
       // Execute multiple queries with same executor
       // They should reuse the same browser session
       const executor2 = new ClaudeBrowserQueryExecutor();
@@ -727,11 +642,7 @@ describe("ClaudeBrowserQueryExecutor - DOM Extraction Edge Cases", () => {
     await executor.cleanup();
   });
 
-  it("should extract content even if main selector not found", async () => {
-    if (process.env.SKIP_BROWSER_TESTS) {
-      return;
-    }
-
+  it.skipIf(skipBrowserTests)("should extract content even if main selector not found", async () => {
     // Test DOM extractor's fallback logic
     const result = await executor.executeQuery(
       "Hello world",
@@ -746,11 +657,7 @@ describe("ClaudeBrowserQueryExecutor - DOM Extraction Edge Cases", () => {
     expect(result).toHaveProperty("status");
   });
 
-  it("should handle responses with code blocks", async () => {
-    if (process.env.SKIP_BROWSER_TESTS) {
-      return;
-    }
-
+  it.skipIf(skipBrowserTests)("should handle responses with code blocks", async () => {
     const result = await executor.executeQuery(
       "Write a hello world function in JavaScript",
       "integration-claude-code",
@@ -766,11 +673,7 @@ describe("ClaudeBrowserQueryExecutor - DOM Extraction Edge Cases", () => {
     }
   });
 
-  it("should extract correctly from nested message structures", async () => {
-    if (process.env.SKIP_BROWSER_TESTS) {
-      return;
-    }
-
+  it.skipIf(skipBrowserTests)("should extract correctly from nested message structures", async () => {
     const result = await executor.executeQuery(
       "Answer this: What is 2+2?",
       "integration-claude-nested",
