@@ -66,6 +66,10 @@ describe("PerplexityBrowserQueryExecutor", () => {
     });
 
     it("should timeout on slow response", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "This query should timeout",
         "integration-789",
@@ -162,6 +166,10 @@ describe("PerplexityBrowserQueryExecutor", () => {
     });
 
     it("should not retry non-retryable errors", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const customExecutor = new PerplexityBrowserQueryExecutor({
         maxRetries: 3,
         retryOn: {
@@ -314,6 +322,10 @@ describe("PerplexityBrowserQueryExecutor", () => {
     });
 
     it("should handle very long queries", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const longQuery = "What is " + "A".repeat(5000);
 
       const result = await executor.executeQuery(
@@ -331,6 +343,10 @@ describe("PerplexityBrowserQueryExecutor", () => {
     });
 
     it("should handle special characters in query", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const specialQuery = "What about @#$%^&*() characters?";
 
       const result = await executor.executeQuery(

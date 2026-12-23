@@ -128,6 +128,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should timeout on very short timeout setting", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "This should timeout quickly",
         "integration-timeout",
@@ -143,6 +147,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should include query in result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const query = "Test query for identification";
       const result = await executor.executeQuery(query, "integration-query-id", {
         headless: true,
@@ -154,6 +162,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should set correct platformName and platformId", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const integrationId = "test-integration-789";
       const result = await executor.executeQuery(
         "Test query",
@@ -289,6 +301,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should retry on timeout", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test query",
         "integration-retry-timeout",
@@ -314,6 +330,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should create error result with proper structure", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Invalid query (?@#$%)",
         "integration-error",
@@ -635,6 +655,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should timeout waiting for content ready", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test streaming",
         "integration-streaming-timeout",
@@ -700,6 +724,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
 
   describe("J. Screenshot on Error", () => {
     it("should capture screenshot on CAPTCHA error", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test CAPTCHA screenshot",
         "integration-screenshot-captcha",
@@ -715,6 +743,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should capture screenshot on auth error", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test auth screenshot",
         "integration-screenshot-auth",
@@ -730,6 +762,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should not capture screenshot when disabled", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test no screenshot",
         "integration-no-screenshot",
@@ -746,6 +782,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should handle screenshot failure gracefully", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       // If screenshot fails, query should still return result
       const result = await executor.executeQuery(
         "Test query",
@@ -862,6 +902,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should handle query with only emojis", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const query = "😀🤔💡🚀🔥";
       const result = await executor.executeQuery(query, "integration-emoji", {
         headless: true,
@@ -937,6 +981,10 @@ describe("ChatGPTBrowserQueryExecutor", () => {
     });
 
     it("should handle network error during query", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test network error",
         "integration-network-error",

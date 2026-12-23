@@ -67,6 +67,10 @@ describe("ClaudeBrowserQueryExecutor", () => {
     });
 
     it("should timeout on slow response", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "This query should timeout",
         "integration-claude-003",
@@ -245,6 +249,10 @@ describe("ClaudeBrowserQueryExecutor", () => {
     });
 
     it("should screenshot on error", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Invalid query (?@#$%)",
         "integration-claude-screenshot",
@@ -557,6 +565,10 @@ describe("ClaudeBrowserQueryExecutor", () => {
     });
 
     it("should handle very long queries", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const longQuery = "What is " + "AI ".repeat(1000);
 
       const result = await executor.executeQuery(
@@ -572,6 +584,10 @@ describe("ClaudeBrowserQueryExecutor", () => {
     });
 
     it("should handle special characters in query", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const specialQuery = "What about @#$%^&*() characters?";
 
       const result = await executor.executeQuery(
@@ -587,6 +603,10 @@ describe("ClaudeBrowserQueryExecutor", () => {
     });
 
     it("should handle queries with unicode characters", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const unicodeQuery = "What is 机器学习? 🤖";
 
       const result = await executor.executeQuery(

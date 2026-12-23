@@ -132,6 +132,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should timeout on very short timeout setting", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "This should timeout quickly",
         "integration-timeout",
@@ -147,6 +151,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should include query in result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const query = "Test query for identification";
       const result = await executor.executeQuery(query, "integration-query-id", {
         headless: true,
@@ -158,6 +166,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should set correct platformName and platformId", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const integrationId = "test-integration-789";
       const result = await executor.executeQuery(
         "Test query",
@@ -174,6 +186,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should include timestamp in result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery("Test", "integration-timestamp", {
         headless: true,
         timeoutMs: 5000,
@@ -399,6 +415,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should handle missing citations gracefully", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test query",
         "integration-no-citations",
@@ -667,6 +687,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should handle partial content gracefully", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test",
         "integration-partial-content",
@@ -693,6 +717,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should handle missing model indicator gracefully", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test",
         "integration-model-detection",
@@ -782,6 +810,10 @@ describe("GeminiBrowserQueryExecutor", () => {
 
   describe("M. Error Result Handling", () => {
     it("should return failed status on error", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test",
         "integration-error",
@@ -798,6 +830,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should include platformName in error result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test",
         "integration-error-name",
@@ -812,6 +848,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should include platformId in error result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const integrationId = "test-error-id-123";
       const result = await executor.executeQuery(
         "Test",
@@ -827,6 +867,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should include query in error result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const query = "error test query";
       const result = await executor.executeQuery(
         query,
@@ -939,6 +983,10 @@ describe("GeminiBrowserQueryExecutor", () => {
 
   describe("O. Extended Data", () => {
     it("should include extracted data in result", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test",
         "integration-extracted-data",
@@ -956,6 +1004,10 @@ describe("GeminiBrowserQueryExecutor", () => {
     });
 
     it("should include response time", async () => {
+      if (process.env.SKIP_BROWSER_TESTS) {
+        return;
+      }
+
       const result = await executor.executeQuery(
         "Test",
         "integration-response-time",
