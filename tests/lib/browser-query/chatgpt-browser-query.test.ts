@@ -32,6 +32,7 @@ import {
   ContentExtractionError,
   BrowserCrashError,
 } from "@/lib/browser-query/types";
+import { skipBrowserTests } from "../../helpers/browser-tests";
 
 describe("ChatGPTBrowserQueryExecutor", () => {
   let executor: ChatGPTBrowserQueryExecutor;
@@ -49,11 +50,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("A. Query Execution", () => {
-    it("should execute a simple query successfully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should execute a simple query successfully", async () => {
       const result = await executor.executeQuery(
         "What is ApexGEO in one sentence?",
         "integration-simple",
@@ -70,11 +67,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.timestamp).toBeInstanceOf(Date);
     });
 
-    it("should handle query with special characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle query with special characters", async () => {
       const query = 'What is "brand monitoring" in SEO? #hashtag @mention (test)';
       const result = await executor.executeQuery(query, "integration-special-chars", {
         headless: true,
@@ -87,11 +80,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       }
     });
 
-    it("should handle query with unicode characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle query with unicode characters", async () => {
       const query = "How do I say hello in Chinese? 你好 こんにちは";
       const result = await executor.executeQuery(query, "integration-unicode", {
         headless: true,
@@ -113,11 +102,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.platformId).toBe("integration-empty");
     });
 
-    it("should handle very long query", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle very long query", async () => {
       const query = "Explain quantum computing. ".repeat(20).slice(0, 1000);
       const result = await executor.executeQuery(query, "integration-long-query", {
         headless: true,
@@ -127,7 +112,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.query.length).toBeGreaterThan(500);
     });
 
-    it("should timeout on very short timeout setting", async () => {
+    it.skipIf(skipBrowserTests)("should timeout on very short timeout setting", async () => {
       const result = await executor.executeQuery(
         "This should timeout quickly",
         "integration-timeout",
@@ -142,7 +127,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.error).toMatch(/timeout/i);
     });
 
-    it("should include query in result", async () => {
+    it.skipIf(skipBrowserTests)("should include query in result", async () => {
       const query = "Test query for identification";
       const result = await executor.executeQuery(query, "integration-query-id", {
         headless: true,
@@ -153,7 +138,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.query).toBe(query);
     });
 
-    it("should set correct platformName and platformId", async () => {
+    it.skipIf(skipBrowserTests)("should set correct platformName and platformId", async () => {
       const integrationId = "test-integration-789";
       const result = await executor.executeQuery(
         "Test query",
@@ -288,7 +273,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(error.errorCode).toBe("SIGKILL");
     });
 
-    it("should retry on timeout", async () => {
+    it.skipIf(skipBrowserTests)("should retry on timeout", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-retry-timeout",
@@ -313,7 +298,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(config.retryOn.rateLimit).toBe(true);
     });
 
-    it("should create error result with proper structure", async () => {
+    it.skipIf(skipBrowserTests)("should create error result with proper structure", async () => {
       const result = await executor.executeQuery(
         "Invalid query (?@#$%)",
         "integration-error",
@@ -338,11 +323,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("D. DOM Extraction", () => {
-    it("should extract main content from assistant messages", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract main content from assistant messages", async () => {
       const result = await executor.executeQuery(
         "Say hello",
         "integration-dom-main",
@@ -357,11 +338,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract citations from response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract citations from response", async () => {
       const result = await executor.executeQuery(
         "Give me sources about climate change",
         "integration-dom-citations",
@@ -377,11 +354,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       }
     });
 
-    it("should handle responses without citations", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle responses without citations", async () => {
       const result = await executor.executeQuery(
         "Tell me a joke",
         "integration-dom-no-citations",
@@ -396,11 +369,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       }
     });
 
-    it("should not extract related queries (ChatGPT doesn't have them)", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should not extract related queries (ChatGPT doesn't have them)", async () => {
       const result = await executor.executeQuery(
         "Test query",
         "integration-dom-related",
@@ -414,11 +383,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(Array.isArray(result.extractedData.relatedQueries)).toBe(true);
     });
 
-    it("should parse links in response correctly", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should parse links in response correctly", async () => {
       const result = await executor.executeQuery(
         "Tell me about web development",
         "integration-dom-links",
@@ -634,7 +599,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       });
     });
 
-    it("should timeout waiting for content ready", async () => {
+    it.skipIf(skipBrowserTests)("should timeout waiting for content ready", async () => {
       const result = await executor.executeQuery(
         "Test streaming",
         "integration-streaming-timeout",
@@ -699,7 +664,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("J. Screenshot on Error", () => {
-    it("should capture screenshot on CAPTCHA error", async () => {
+    it.skipIf(skipBrowserTests)("should capture screenshot on CAPTCHA error", async () => {
       const result = await executor.executeQuery(
         "Test CAPTCHA screenshot",
         "integration-screenshot-captcha",
@@ -714,7 +679,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result).toHaveProperty("screenshotPath");
     });
 
-    it("should capture screenshot on auth error", async () => {
+    it.skipIf(skipBrowserTests)("should capture screenshot on auth error", async () => {
       const result = await executor.executeQuery(
         "Test auth screenshot",
         "integration-screenshot-auth",
@@ -729,7 +694,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result).toHaveProperty("timestamp");
     });
 
-    it("should not capture screenshot when disabled", async () => {
+    it.skipIf(skipBrowserTests)("should not capture screenshot when disabled", async () => {
       const result = await executor.executeQuery(
         "Test no screenshot",
         "integration-no-screenshot",
@@ -745,7 +710,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result).toHaveProperty("status");
     });
 
-    it("should handle screenshot failure gracefully", async () => {
+    it.skipIf(skipBrowserTests)("should handle screenshot failure gracefully", async () => {
       // If screenshot fails, query should still return result
       const result = await executor.executeQuery(
         "Test query",
@@ -861,7 +826,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.query).toBe("   \n\t  ");
     });
 
-    it("should handle query with only emojis", async () => {
+    it.skipIf(skipBrowserTests)("should handle query with only emojis", async () => {
       const query = "😀🤔💡🚀🔥";
       const result = await executor.executeQuery(query, "integration-emoji", {
         headless: true,
@@ -872,11 +837,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(result.query).toBe(query);
     });
 
-    it("should handle very long response content", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should handle very long response content", async () => {
       const result = await executor.executeQuery(
         "Write a 500-word essay on AI",
         "integration-long-response",
@@ -913,10 +874,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       expect(metrics.citationBonus || 0).toBe(0);
     });
 
-    it("should handle multiple retries correctly", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
+    it.skipIf(skipBrowserTests)("should handle multiple retries correctly", async () => {
       const customExecutor = new ChatGPTBrowserQueryExecutor({
         maxRetries: 3,
         initialDelayMs: 100,
@@ -936,7 +894,7 @@ describe("ChatGPTBrowserQueryExecutor", () => {
       await customExecutor.cleanup();
     });
 
-    it("should handle network error during query", async () => {
+    it.skipIf(skipBrowserTests)("should handle network error during query", async () => {
       const result = await executor.executeQuery(
         "Test network error",
         "integration-network-error",
