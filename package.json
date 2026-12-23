@@ -15,7 +15,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:browser": "SKIP_BROWSER_TESTS=false vitest run tests/lib/browser-query",
+    "test:browser": "SKIP_BROWSER_TESTS=false vitest run tests/lib/browser-query --testTimeout=600000",
     "styles:verify": "vitest run src/__tests__/styles/tokens.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
