@@ -39,6 +39,7 @@ import {
   TimeoutError,
   ContentExtractionError,
 } from "@/lib/browser-query/types";
+import { skipBrowserTests } from "../../helpers/browser-tests";
 
 describe("O1BrowserQueryExecutor", () => {
   let o1Executor: O1BrowserQueryExecutor;
@@ -60,10 +61,6 @@ describe("O1BrowserQueryExecutor", () => {
 
   describe("A. Query Execution", () => {
     it.skip("should execute a simple o1 query successfully", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const result = await o1Executor.executeQuery(
         "What is reasoning in one sentence?",
         "o1-test-simple",
@@ -80,10 +77,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should handle query with special characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const query = 'What is "reasoning" vs "intuition"? #philosophy @reasoning';
       const result = await o1Executor.executeQuery(query, "o1-test-special", {
         headless: true,
@@ -97,10 +90,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should handle query with unicode characters", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const query = "Explain reasoning in Chinese: 推理 日本語: 推論";
       const result = await o1Executor.executeQuery(query, "o1-test-unicode", {
         headless: true,
@@ -114,10 +103,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should handle long complex queries", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const query = `Analyze the following complex problem step by step.
         Given a dataset with 1000 records, each containing features A, B, C,
         how would you approach building a predictive model? Consider trade-offs
@@ -139,10 +124,6 @@ describe("O1BrowserQueryExecutor", () => {
 
   describe("B. Thinking Token Tracking", () => {
     it.skip("should track thinking tokens after successful query", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       await o1Executor.executeQuery("What is 2+2?", "o1-test-thinking", {
         headless: true,
         timeoutMs: 120000,
@@ -156,10 +137,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should calculate thinking cost correctly", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       await o1Executor.executeQuery("Simple question", "o1-test-cost", {
         headless: true,
         timeoutMs: 120000,
@@ -178,10 +155,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should set model correctly in thinking metadata", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       await o1Executor.executeQuery("Test", "o1-test-model", {
         headless: true,
         timeoutMs: 120000,
@@ -192,10 +165,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("o1-mini should track tokens separately from o1", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       await o1MiniExecutor.executeQuery("Test", "o1-mini-test-model", {
         headless: true,
         timeoutMs: 60000,
@@ -206,10 +175,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should track execution time in metadata", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const startTime = Date.now();
       await o1Executor.executeQuery("Test", "o1-test-timing", {
         headless: true,
@@ -292,10 +257,6 @@ describe("O1BrowserQueryExecutor", () => {
 
   describe("E. Error Handling", () => {
     it.skip("should detect CAPTCHA challenges", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const result = await o1Executor.executeQuery(
         "Test CAPTCHA detection",
         "o1-test-captcha",
@@ -309,21 +270,13 @@ describe("O1BrowserQueryExecutor", () => {
       expect(result.status === "success" || result.error?.includes("CAPTCHA")).toBe(true);
     });
 
-    it("should detect rate limit errors", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should detect rate limit errors", async () => {
       // This would require actually hitting rate limit, so we test config
       const config = o1Executor["platformConfig"];
       expect(config.maxQueriesPerMinute).toBe(40); // o1 is slower
     });
 
     it.skip("should detect login required", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       // If not authenticated, we should get auth error
       const result = await o1Executor.executeQuery("Test", "o1-test-auth", {
         headless: true,
@@ -356,11 +309,7 @@ describe("O1BrowserQueryExecutor", () => {
   // ============================================================================
 
   describe("F. DOM Extraction", () => {
-    it("should extract main content from response", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract main content from response", async () => {
       const result = await o1Executor.executeQuery(
         "What is AI?",
         "o1-test-extraction",
@@ -376,11 +325,7 @@ describe("O1BrowserQueryExecutor", () => {
       }
     });
 
-    it("should extract citations if present", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should extract citations if present", async () => {
       const result = await o1Executor.executeQuery(
         "Explain recent research in AI",
         "o1-test-citations",
@@ -398,10 +343,6 @@ describe("O1BrowserQueryExecutor", () => {
 
     it.skip("should support thinking chain extraction", async () => {
       // Thinking chain is o1-specific feature
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       await o1Executor.executeQuery(
         "Think about this problem: What is the meaning of life?",
         "o1-test-thinking-chain",
@@ -491,11 +432,7 @@ describe("O1BrowserQueryExecutor", () => {
       expect(config.pageLoadTimeoutMs).toBe(30000);
     });
 
-    it("should allow custom timeout override", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should allow custom timeout override", async () => {
       const result = await o1Executor.executeQuery("Test", "o1-test-custom-timeout", {
         headless: true,
         timeoutMs: 90000, // Custom timeout
@@ -522,10 +459,6 @@ describe("O1BrowserQueryExecutor", () => {
     });
 
     it.skip("should detect login required state", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       const result = await o1Executor.executeQuery("Test", "o1-test-login-detect", {
         headless: true,
         timeoutMs: 30000,
@@ -580,10 +513,6 @@ describe("O1BrowserQueryExecutor", () => {
 
   describe("L. Metrics Collection", () => {
     it.skip("should collect thinking cost metrics", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
       await o1Executor.executeQuery("Test query", "o1-test-metrics", {
         headless: true,
         timeoutMs: 120000,
@@ -595,11 +524,7 @@ describe("O1BrowserQueryExecutor", () => {
       expect(metadata?.outputCost).toBeGreaterThan(0);
     });
 
-    it("should track which model was used", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should track which model was used", async () => {
       await o1Executor.executeQuery("Test", "o1-test-model-tracking", {
         headless: true,
         timeoutMs: 120000,
@@ -615,11 +540,7 @@ describe("O1BrowserQueryExecutor", () => {
       }
     });
 
-    it("should measure execution time accurately", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should measure execution time accurately", async () => {
       const before = Date.now();
       await o1Executor.executeQuery("Quick test", "o1-test-exec-time", {
         headless: true,
@@ -635,11 +556,7 @@ describe("O1BrowserQueryExecutor", () => {
       }
     });
 
-    it("should convert to MultiPlatformQueryResult with thinking metadata", async () => {
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
-
+    it.skipIf(skipBrowserTests)("should convert to MultiPlatformQueryResult with thinking metadata", async () => {
       const result = await o1Executor.executeQuery("Test", "o1-test-conversion", {
         headless: true,
         timeoutMs: 120000,
@@ -672,14 +589,10 @@ describe("O1BrowserQueryExecutor", () => {
       expect(typeof queryO1MiniBrowser).toBe("function");
     });
 
-    it("should return MultiPlatformQueryResult format", async () => {
+    it.skipIf(skipBrowserTests)("should return MultiPlatformQueryResult format", async () => {
       const { queryO1Browser } = await import(
         "@/lib/monitoring/integrations/o1-browser"
       );
-
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
 
       const result = await queryO1Browser("Test", "integration-test-1");
       expect(result.platformName).toBeDefined();
@@ -690,14 +603,10 @@ describe("O1BrowserQueryExecutor", () => {
       expect(result.responseTimeMs).toBeDefined();
     });
 
-    it("should handle budget context parameter", async () => {
+    it.skipIf(skipBrowserTests)("should handle budget context parameter", async () => {
       const { queryO1Browser } = await import(
         "@/lib/monitoring/integrations/o1-browser"
       );
-
-      if (process.env.SKIP_BROWSER_TESTS) {
-        return;
-      }
 
       const result = await queryO1Browser("Test", "integration-test-budget", {
         budgetContext: {

@@ -32,7 +32,8 @@ process.env.WORDPRESS_URL = "https://example.com";
 process.env.WORDPRESS_USERNAME = "testuser";
 process.env.WORDPRESS_APP_PASSWORD = "test-app-password";
 process.env.APP_VERSION = "1.0.0-test";
-process.env.SKIP_BROWSER_TESTS = "true"; // Skip browser integration tests in unit test runs (require real Chrome/Puppeteer)
+// Live-browser tests are opt-in: default to skipping, but respect a value from the shell or .env (see tests/helpers/browser-tests.ts)
+process.env.SKIP_BROWSER_TESTS ??= "true";
 
 // DOM mocks - only apply in jsdom environment
 if (typeof window !== "undefined") {
